@@ -1,7 +1,7 @@
-## YEAH VRO
+# YEAH VRO
 
 
-# FOLDER STRUCTURE IM THINKING
+## FOLDER STRUCTURE IM THINKING
 /   (root directory)
 -/api (api functions(js files))
 -/static (in its name cuh)
