@@ -1,0 +1,28 @@
+{
+  "name": "interactive_fiction",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/pulse2106/WebProgrammin_JSProj#readme",
+  "bugs": {
+    "url": "https://github.com/pulse2106/WebProgrammin_JSProj/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pulse2106/WebProgrammin_JSProj.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "express": "^5.3.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
