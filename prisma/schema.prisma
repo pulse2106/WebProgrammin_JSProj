@@ -4,5 +4,39 @@ datasource db {
 
 generator client {
   provider = "prisma-client"
-  output = "../src/generated/prisma"
+  output   = "../src/generated/prisma"
+}
+
+model Story {
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String?
+  createdAt    DateTime      @default(now())
+  startSceneId Int?
+  Scenes       Scene[]
+  playthroughs Playthrough[]
+}
+
+model Scene {
+  id           Int           @id @default(autoincrement())
+  text         String
+  story        Story?        @relation(fields: [storyId], references: [id]) //optional because the story doesn't have scenes right away
+  storyId      Int?
+  choices      Choice[]
+  playthroughs Playthrough[]
+}
+
+model Choice {
+  id        Int    @id @default(autoincrement())
+  text      String
+  nextScene Scene  @relation(fields: [sceneId], references: [id]) //in JS first create 2 scenes, then the connection between them
+  sceneId   Int
+}
+
+model Playthrough {
+  id           Int   @id @default(0) //we're meant to have only 1 row in this table
+  currentStory Story @relation(fields: [storyId], references: [id])
+  currentScene Scene @relation(fields: [sceneId], references: [id])
+  storyId      Int
+  sceneId      Int
 }
