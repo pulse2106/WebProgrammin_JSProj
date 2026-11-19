@@ -12,31 +12,36 @@ model Story {
   title        String
   description  String?
   createdAt    DateTime      @default(now())
-  startSceneId Int?
-  Scenes       Scene[]
+  startSceneId Int?          @unique
+  startScene   Scene?        @relation("StoryStartScene", fields: [startSceneId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  scenes       Scene[]       @relation("StoryScenes")
   playthroughs Playthrough[]
 }
 
 model Scene {
-  id           Int           @id @default(autoincrement())
-  text         String
-  story        Story?        @relation(fields: [storyId], references: [id]) //optional because the story doesn't have scenes right away
-  storyId      Int?
-  choices      Choice[]
-  playthroughs Playthrough[]
+  id              Int           @id @default(autoincrement())
+  text            String
+  storyId         Int?
+  story           Story?        @relation("StoryScenes", fields: [storyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  startingStory   Story?        @relation("StoryStartScene")
+  choices         Choice[]      @relation("SceneChoices")
+  incomingChoices Choice[]      @relation("NextSceneChoices")
+  playthroughs    Playthrough[]
 }
 
 model Choice {
-  id        Int    @id @default(autoincrement())
-  text      String
-  nextScene Scene  @relation(fields: [sceneId], references: [id]) //in JS first create 2 scenes, then the connection between them
-  sceneId   Int
+  id          Int    @id @default(autoincrement())
+  text        String
+  sceneId     Int
+  scene       Scene  @relation("SceneChoices", fields: [sceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  nextSceneId Int?
+  nextScene   Scene? @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 }
 
 model Playthrough {
-  id           Int   @id @default(0) //we're meant to have only 1 row in this table
-  currentStory Story @relation(fields: [storyId], references: [id])
-  currentScene Scene @relation(fields: [sceneId], references: [id])
-  storyId      Int
-  sceneId      Int
+  id      Int   @id @default(autoincrement())
+  storyId Int
+  story   Story @relation(fields: [storyId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sceneId Int
+  scene   Scene @relation(fields: [sceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
