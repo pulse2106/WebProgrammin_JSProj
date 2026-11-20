@@ -1,0 +1,1 @@
+//TODO - this script should fill our database with the default story
