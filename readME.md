@@ -15,9 +15,10 @@
 ## Folder structure Artem (don't forget gitignores!)
 node_modules
 
-- static/ - css and assets
-- template/ - html
-- src/ - express js routes, db interaction and utility js files
+- frontend/ - frontend utilities etc...
+ - static/ - css and assets
+ - template/ - html
+- backend/ - express js routes, db interaction and utility js files
 - prisma/ - this is where prisma config points
     - schema.prisma
     - default_story.js
