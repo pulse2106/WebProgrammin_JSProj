@@ -73,7 +73,7 @@ export async function editStory(storyId, title, description, scenes, startScene)
     checkUndefined([storyId]);
     // first erase connected scenes
     const scenes_disconnect = (scenes !== undefined) ? { set: [] } : undefined
-    const startScene_disconnect = (startScene !== undefined) ? { disconnect: [{ id: startScene }] } : undefined
+    const startScene_disconnect = (startScene !== undefined) ? { disconnect: true } : undefined
 
     let data = { title: title, description: description, scenes: scenes_disconnect, startScene: startScene_disconnect };
     await prisma.story.update({
@@ -84,7 +84,7 @@ export async function editStory(storyId, title, description, scenes, startScene)
     // then connect new ones
     const scenes_arr = (scenes_disconnect !== undefined) ? scenes.map((el) => { return { id: el } }) : undefined
     const startScene_id = (startScene !== undefined) ? { connect: { id: startScene } } : undefined;
-    data = { scenes: scenes_arr, startScene: startScene_id };
+    data = { scenes: { connect: scenes_arr }, startScene: startScene_id };
     await prisma.story.update({
         where: { id: storyId },
         data
@@ -106,4 +106,4 @@ export async function deleteStory(storyId) {
 // console.log(await getAllStories("supertest", undefined, true))
 // console.log(await getStoryById(0));
 // await createStory("auto2", undefined, [0]).then(console.log("success"))
-// await editStory(0, undefined, "new desc!", undefined, undefined).then(console.log("success"))
+// await editStory(0, undefined, "new desc!", [0, 1], 1).then(console.log("success"))
