@@ -38,13 +38,27 @@ Playthrough is the only one updated dynamically.
 The functions are made based on that
 */
 
-function checkUndefined(arr) {
-    if (arr.includes(undefined)) {
-        throw new Error("Missing required parameters")
+function checkUndefined(obj, msg) {
+    if (Object.values(obj).includes(undefined)) {
+        let error_msg = msg ?? "Missing required parameters: ";
+
+        let missing_params = [];
+        for (const [key, value] of Object.entries(obj)) {
+            if (value === undefined) {
+                missing_params.push(key);
+            }
+        }
+
+        missing_params = missing_params.join();
+        error_msg = error_msg.concat(missing_params);
+
+        throw new Error(error_msg);
     }
 }
 
-export async function getAllStories(title, isPublished, includeScenes = false) {
+// Story functions
+
+export async function getAllStories(title, isPublished, includeScenes) {
     const where = { title: title, isPublished: isPublished };
     const include = { scenes: includeScenes }
     const res = await prisma.story.findMany({ where, include });
@@ -52,16 +66,16 @@ export async function getAllStories(title, isPublished, includeScenes = false) {
 }
 
 
-export async function getStoryById(storyId, includeScenes = false) {
-    checkUndefined([storyId]);
+export async function getStoryById(storyId, includeScenes) {
+    checkUndefined({ "storyId": storyId });
     const res = await prisma.story.findUnique({ where: { id: storyId }, include: { scenes: includeScenes } });
     return res;
 }
 
 export async function createStory(title, description, scenes, startScene) {
-    // startScene - id, scene - array of ids
-    checkUndefined([title, scenes]);
-    const scenes_arr = scenes.map((el) => { return { id: el } }) ?? undefined
+    // startScene - id, scene - array of scene ids
+    checkUndefined({ "title": title, "scenes": scenes });
+    const scenes_arr = scenes.map((el) => { return { id: el } })
     const startScene_id = (startScene !== undefined) ? { connect: { id: startScene } } : undefined;
 
     const data = { title: title, description: description, scenes: { connect: scenes_arr }, startScene: startScene_id };
@@ -70,7 +84,8 @@ export async function createStory(title, description, scenes, startScene) {
 }
 
 export async function editStory(storyId, title, description, scenes, startScene) {
-    checkUndefined([storyId]);
+    // startScene - id, scene - array of scene ids
+    checkUndefined({ "storyId": storyId });
     // first erase connected scenes
     const scenes_disconnect = (scenes !== undefined) ? { set: [] } : undefined
     const startScene_disconnect = (startScene !== undefined) ? { disconnect: true } : undefined
@@ -97,13 +112,55 @@ export async function publishStory(storyId) {
 }
 
 export async function deleteStory(storyId) {
-    checkUndefined([storyId]);
+    checkUndefined({ "storyId": storyId });
     prisma.story.delete({ where: { id: storyId } });
+}
+
+// Scene functions
+
+export async function getAllScenes(storyId, includeChoices, includeIncomingChoices) {
+    checkUndefined({ "storyId": storyId });
+    const include_depth = (includeChoices === undefined && includeIncomingChoices === undefined) ? true : { include: { choices: includeChoices, incomingChoices: includeIncomingChoices } }
+    const include = { scenes: include_depth }
+
+    const res = await prisma.story.findUnique({
+        where: { id: storyId },
+        include: include
+    });
+    return res.scenes;
+}
+
+export async function getSceneById(sceneId, includeChoices, includeIncomingChoices) {
+    checkUndefined({ "sceneId": sceneId });
+    const res = await prisma.scene.findUnique({ where: { id: sceneId }, include: { choices: includeChoices, incomingChoices: includeIncomingChoices } });
+    return res;
+}
+
+export async function createScene(text) {
+    checkUndefined({ "text": text });
+    const data = { text: text };
+    const res = await prisma.scene.create({ data });
+    return res;
+}
+
+export async function editScene(sceneId, text) {
+    checkUndefined({ "sceneId": sceneId });
+
+    await prisma.scene.update({
+        where: { id: sceneId },
+        data: { text: text }
+    });
+}
+
+export async function deleteScene(sceneId) {
+    checkUndefined({ "sceneId": sceneId });
+    prisma.scene.delete({ where: { id: sceneId } });
 }
 
 //testing
 
 // console.log(await getAllStories("supertest", undefined, true))
-// console.log(await getStoryById(0));
+// console.log(await getStoryById(0, true));
 // await createStory("auto2", undefined, [0]).then(console.log("success"))
 // await editStory(0, undefined, "new desc!", [0, 1], 1).then(console.log("success"))
+await editScene(3, "deleteme")
