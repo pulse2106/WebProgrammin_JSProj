@@ -1,10 +1,10 @@
 import "dotenv/config";
 import express from "express";
 
-import storyRoutes from "./routes/storyRoutes.js";
-import sceneRoutes from "./routes/sceneRoutes.js";
-import choiceRoutes from "./routes/choiceRoutes.js";
-import playthroughRoutes from "./routes/playthroughRoutes.js";
+import storyRoutes from "./backend/routes/storyRoutes.js";
+import sceneRoutes from "./backend/routes/sceneRoutes.js";
+import choiceRoutes from "./backend/routes/choiceRoutes.js";
+import playthroughRoutes from "./backend/routes/playthroughRoutes.js";
 
 const PORT = process.env.PORT || 3000;
 
