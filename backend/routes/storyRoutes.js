@@ -1,5 +1,5 @@
-const { Router } = require("express");
-const db = require("../db_operations.js");
+import { Router } from "express";
+import * as db from "../db_operations.js";
 
 const router = Router();
 
@@ -11,4 +11,4 @@ router.post("/", db.createStory);
 router.put("/:id", db.editStory);
 router.delete("/:id", db.deleteStory);
 
-module.exports = router;
+export default router;

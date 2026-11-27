@@ -1,5 +1,5 @@
-const { Router } = require("express");
-const db = require("../db_operations.js");
+import { Router } from "express";
+import * as db from "../db_operations.js";
 
 const router = Router();
 
@@ -9,4 +9,4 @@ router.get("/", db.getAllPlaythroughs);
 router.get("/:storyId", db.getPlaythroughByStory);
 router.put("/:storyId/:sceneId", db.setPlaythrough);
 
-module.exports = router;
+export default router;
