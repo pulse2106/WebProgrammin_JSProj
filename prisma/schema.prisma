@@ -3,8 +3,7 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 model Story {
@@ -12,6 +11,7 @@ model Story {
   title        String
   description  String?
   createdAt    DateTime      @default(now())
+  isPublished  Boolean       @default(false) //unpublished story can't be played
   startSceneId Int?          @unique
   startScene   Scene?        @relation("StoryStartScene", fields: [startSceneId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   scenes       Scene[]       @relation("StoryScenes")
@@ -34,8 +34,8 @@ model Choice {
   text        String
   sceneId     Int
   scene       Scene  @relation("SceneChoices", fields: [sceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  nextSceneId Int?
-  nextScene   Scene? @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  nextSceneId Int
+  nextScene   Scene  @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
 
 model Playthrough {
