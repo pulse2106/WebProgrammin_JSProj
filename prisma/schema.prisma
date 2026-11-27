@@ -3,8 +3,7 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 model Story {
@@ -35,8 +34,8 @@ model Choice {
   text        String
   sceneId     Int
   scene       Scene  @relation("SceneChoices", fields: [sceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  nextSceneId Int?
-  nextScene   Scene? @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  nextSceneId Int
+  nextScene   Scene  @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
 
 model Playthrough {

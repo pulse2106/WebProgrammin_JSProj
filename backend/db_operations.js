@@ -1,39 +1,10 @@
 import { prisma } from "./db_client.js";
 
 /*
-TODO (rough plan, subject to change)
-
-getAllStories(title, published)
-getStoryById(storyId)
-createStory(title, desc, startScene)
-editStory(storyId, title, summary, startScene) - arguments are optional, so we don't have to provide all of them at once. e.g. we can edit only one thing
-publishStory(storyId) - publishes the story if doesn't break any rules. in case it does, it explains whats wrong (if the story is marked unpublished, we cannot play it)
-deleteStory(storyId)
-
-getAllScenes(storyId)
-getSceneById(sceneId) - info about Scene and its choices
-createScene(text) - maybe we should be able to make a scene without text? or should it have default text
-editScene(sceneId, text, choices)
-deleteScene(sceneId)
-
-getAllChoices(sceneId)
-createChoice(sceneId, text)
-editChoice(sceneId, text)
-deleteChoice(sceneId)
-
-setPlaythrough(storyId, SceneId)
-getPlaythrough()
-
-notes:
-select - which fields, include - whether to show related table
-null is a value, undefined does nothing
-*/
-
-/*
 Assumptions
 
 Stories, scenes and choices are first edited in the browser. The DB is not modified dynamically, but only when we save our work.
-To prevent unnecesarily complex algorithm, after modifying an existing story we should break all existing relations and then create the new ones.
+To prevent unnecesarily complex algorithm, after modifying an existing story we break all existing relations and then create the new ones.
 Playthrough is the only one updated dynamically.
 The functions are made based on that
 */
@@ -56,12 +27,12 @@ function checkUndefined(obj, msg) {
     }
 }
 
-// Story functions
 
-export async function getAllStories(title, isPublished, includeScenes) {
+// Story functions
+export async function getAllStories(title, isPublished, includeScenes, skip = 0, take = 10) {
     const where = { title: title, isPublished: isPublished };
     const include = { scenes: includeScenes }
-    const res = await prisma.story.findMany({ where, include });
+    const res = await prisma.story.findMany({ where, include, skip: skip, take: take });
     return res;
 }
 
@@ -100,10 +71,12 @@ export async function editStory(storyId, title, description, scenes, startScene)
     const scenes_arr = (scenes_disconnect !== undefined) ? scenes.map((el) => { return { id: el } }) : undefined
     const startScene_id = (startScene !== undefined) ? { connect: { id: startScene } } : undefined;
     data = { scenes: { connect: scenes_arr }, startScene: startScene_id };
-    await prisma.story.update({
+
+    const res = await prisma.story.update({
         where: { id: storyId },
         data
     });
+    return res;
 }
 
 
@@ -113,11 +86,12 @@ export async function publishStory(storyId) {
 
 export async function deleteStory(storyId) {
     checkUndefined({ "storyId": storyId });
-    prisma.story.delete({ where: { id: storyId } });
+    const res = prisma.story.delete({ where: { id: storyId } });
+    return res;
 }
 
-// Scene functions
 
+// Scene functions
 export async function getAllScenes(storyId, includeChoices, includeIncomingChoices) {
     checkUndefined({ "storyId": storyId });
     const include_depth = (includeChoices === undefined && includeIncomingChoices === undefined) ? true : { include: { choices: includeChoices, incomingChoices: includeIncomingChoices } }
@@ -146,16 +120,100 @@ export async function createScene(text) {
 export async function editScene(sceneId, text) {
     checkUndefined({ "sceneId": sceneId });
 
-    await prisma.scene.update({
+    const res = await prisma.scene.update({
         where: { id: sceneId },
         data: { text: text }
     });
+    return res;
 }
 
 export async function deleteScene(sceneId) {
     checkUndefined({ "sceneId": sceneId });
-    prisma.scene.delete({ where: { id: sceneId } });
+    const res = await prisma.scene.delete({ where: { id: sceneId } });
+    return res;
 }
+
+
+// Choice functions
+export async function getAllChoices(sceneId) {
+    checkUndefined({ "sceneId": sceneId });
+
+    const res = await prisma.scene.findUnique({
+        where: { id: sceneId },
+        include: { choices: true, incomingChoices: true }
+    });
+
+    if (res) {
+        const choices = res.choices;
+        const incomingChoices = res.incomingChoices;
+        return { choices, incomingChoices }
+    }
+    return undefined;
+}
+
+export async function createChoice(text, fromScene, toScene) {
+    checkUndefined({ "text": text, "fromScene": fromScene, "toScene": toScene });
+
+    const data = { text: text, scene: { connect: { id: fromScene } }, nextScene: { connect: { id: toScene } } };
+    const res = await prisma.choice.create({ data });
+    return res;
+}
+
+export async function editChoice(choiceId, text, fromScene, toScene) {
+    checkUndefined({ "choiceId": choiceId });
+
+    const res = await prisma.choice.update({
+        where: { id: choiceId },
+        data: { text: text, scene: { connect: { id: fromScene } }, nextScene: { connect: { id: toScene } } }
+    });
+    return res;
+}
+
+export async function deleteChoice(choiceId) {
+    checkUndefined({ "choiceId": choiceId });
+    const res = await prisma.choice.delete({ where: { id: choiceId } });
+    return res;
+}
+
+
+// Playthrough functions
+export async function getAllPlaythroughs(includeStory, includeScene) {
+    const res = await prisma.playthrough.findMany({
+        include: { story: includeStory, scene: includeScene }
+    })
+    return res;
+}
+
+export async function getPlaythroughByStory(storyId, includeStory, includeScene) {
+    checkUndefined({ "storyId": storyId });
+    const res = await prisma.playthrough.findFirst({ // there shouldn't be more than 1 playthrough per story
+        where: { storyId: storyId }
+    })
+    return res;
+}
+
+export async function setPlaythrough(storyId, sceneId) {
+    checkUndefined({ "storyId": storyId, "sceneId": sceneId });
+    const story = await prisma.story.findUnique({
+        where: { id: storyId },
+        include: { playthroughs: true }
+    })
+
+    if (story.playthroughs.length === 1) {
+        const playthroughId = story.playthroughs[0].id;
+        const data = { scene: { connect: { id: sceneId } } }
+        const res = await prisma.playthrough.update({
+            where: { id: playthroughId },
+            data
+        })
+        return res;
+    }
+
+    const data = { story: { connect: { id: storyId } }, scene: { connect: { id: sceneId } } };
+    const res = await prisma.playthrough.create({ data });
+    return res;
+}
+
 
 //testing
 
@@ -163,4 +221,5 @@ export async function deleteScene(sceneId) {
 // console.log(await getStoryById(0, true));
 // await createStory("auto2", undefined, [0]).then(console.log("success"))
 // await editStory(0, undefined, "new desc!", [0, 1], 1).then(console.log("success"))
-await editScene(3, "deleteme")
+// await editScene(3, "deleteme")
+// console.log(await setPlaythrough(1, 1))
