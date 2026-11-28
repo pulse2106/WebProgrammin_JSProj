@@ -1,4 +1,5 @@
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+
 let PrismaClient;
 try {
   ({ PrismaClient } = await import("@prisma/client"));
