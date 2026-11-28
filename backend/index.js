@@ -10,7 +10,8 @@ import playthroughRoutes from "./routes/playthroughRoutes.js";
 
 const PORT = process.env.PORT || 3000;
 
-const app = express();
+export const app = express();
+
 app.use(express.json());
 
 app.use((req, res, next) => {
@@ -26,7 +27,8 @@ app.use("/scenes", sceneRoutes);
 app.use("/choices", choiceRoutes);
 app.use("/playthroughs", playthroughRoutes);
 
-prisma.$connect()
+if (process.env.NODE_ENV !== "test") {
+  prisma.$connect()
   .then(() => {
     app.listen(PORT, () => {
       console.log(`Server listening on http://localhost:${PORT}`);
@@ -40,5 +42,6 @@ prisma.$connect()
     console.error("Failed to connect to the database:", err);
     process.exit(1);
   });
+}
 
   // Martins code basically just in module js not common

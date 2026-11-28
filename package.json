@@ -15,7 +15,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "jest",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "seed": "node prisma/seed.js",
@@ -31,7 +31,8 @@
     "@commitlint/config-conventional": "^21.2.4",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
-    "prisma": "7.10.1"
+    "prisma": "7.10.1",
+    "supertest": "^7.3.2"
   },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
