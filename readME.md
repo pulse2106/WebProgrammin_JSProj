@@ -4,6 +4,7 @@ Create and play simple stories which comprises scenes connected by choices
 ## Project structure
 node_modules
 
+
 - frontend/ - frontend utilities etc...
  - static/ - css and assets
  - template/ - html
