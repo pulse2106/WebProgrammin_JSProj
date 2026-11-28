@@ -3,12 +3,25 @@ import * as db from "../db_operations.js";
 
 const router = Router();
 
-// Scene routes
+router.get("/", async (req, res) => {
+  const sceneId = req.query.sceneId ? Number(req.query.sceneId) : undefined;
+  res.json(await db.getAllChoices(sceneId));
+});
 
-router.get("/", db.getAllScenes);
-router.get("/:id", db.getSceneById);
-router.post("/", db.createScene);
-router.put("/:id", db.editScene);
-router.delete("/:id", db.deleteScene);
+router.get("/:id", async (req, res) => {
+  res.json(await db.getSceneById(Number(req.params.id), req.query.includeChoices === "true", req.query.includeIncomingChoices === "true"));
+});
+
+router.post("/", async (req, res) => {
+  res.json(await db.createScene(req.body.text));
+});
+
+router.put("/:id", async (req, res) => {
+  res.json(await db.editScene(Number(req.params.id), req.body.text));
+});
+
+router.delete("/:id", async (req, res) => {
+  res.json(await db.deleteScene(Number(req.params.id)));
+});
 
 export default router;
