@@ -6,6 +6,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+/**
+ * Deleting a story deletes all scenes
+ * Deleting a scene deletes all its incoming/outcoming choices
+ */
+
 model Story {
   id           Int           @id @default(autoincrement())
   title        String
@@ -23,7 +28,7 @@ model Scene {
   text            String
   image           String?
   storyId         Int?
-  story           Story?        @relation("StoryScenes", fields: [storyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  story           Story?        @relation("StoryScenes", fields: [storyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   startingStory   Story?        @relation("StoryStartScene")
   choices         Choice[]      @relation("SceneChoices")
   incomingChoices Choice[]      @relation("NextSceneChoices")
@@ -34,9 +39,9 @@ model Choice {
   id          Int    @id @default(autoincrement())
   text        String
   sceneId     Int
-  scene       Scene  @relation("SceneChoices", fields: [sceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  scene       Scene  @relation("SceneChoices", fields: [sceneId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   nextSceneId Int
-  nextScene   Scene  @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  nextScene   Scene  @relation("NextSceneChoices", fields: [nextSceneId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }
 
 model Playthrough {

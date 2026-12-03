@@ -1,9 +1,10 @@
 import { prisma } from "../backend/db_client.js";
 import * as db from '../backend/db_operations.js';
 
-// await prisma.story.deleteMany({})
-// await prisma.scene.deleteMany({})
-// await prisma.choice.deleteMany({})
+await prisma.playthrough.deleteMany({})
+await prisma.story.deleteMany({})
+await prisma.scene.deleteMany({})
+await prisma.choice.deleteMany({})
 
 const scene_intro = await db.createScene("You hastily close the door behind you. Your breath settles, when a sense of uneasiness takes over. It's time to get out.")
 const scene_entryway = await db.createScene("Before your eyes is a humble dim entryway. In the dark, you make out an office desk and a passage further into the apartment.")
