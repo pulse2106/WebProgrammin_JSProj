@@ -21,6 +21,7 @@ model Story {
 model Scene {
   id              Int           @id @default(autoincrement())
   text            String
+  image           String?
   storyId         Int?
   story           Story?        @relation("StoryScenes", fields: [storyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   startingStory   Story?        @relation("StoryStartScene")
