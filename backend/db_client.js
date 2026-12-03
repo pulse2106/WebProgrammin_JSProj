@@ -1,15 +1,17 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import 'dotenv/config'
 
-let PrismaClient;
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+
+let PrismaClient
 try {
-  ({ PrismaClient } = await import("@prisma/client"));
+  ;({ PrismaClient } = await import('@prisma/client'))
 } catch (err) {
   console.error(`
   Error in db_client. Ensure that the database and the client are generated using scripts.
   Error:  ${err.message}
-`);
+`)
 }
 
-const url = process.env.DATABASE_URL ?? "file:../prisma/dev.db";
-const adapter = new PrismaBetterSqlite3({ url: url });
-export const prisma = new PrismaClient({ adapter });
+const url = process.env.DATABASE_URL ?? 'file:../prisma/dv.db'
+const adapter = new PrismaBetterSqlite3({ url: url })
+export const prisma = new PrismaClient({ adapter })
