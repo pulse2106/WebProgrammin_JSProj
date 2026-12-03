@@ -110,19 +110,19 @@ export async function getSceneById(sceneId, includeChoices, includeIncomingChoic
     return res;
 }
 
-export async function createScene(text) {
+export async function createScene(text, image) {
     checkUndefined({ "text": text });
-    const data = { text: text };
+    const data = { text: text, image: image };
     const res = await prisma.scene.create({ data });
     return res;
 }
 
-export async function editScene(sceneId, text) {
+export async function editScene(sceneId, text, image) {
     checkUndefined({ "sceneId": sceneId });
 
     const res = await prisma.scene.update({
         where: { id: sceneId },
-        data: { text: text }
+        data: { text: text, image }
     });
     return res;
 }
@@ -223,3 +223,4 @@ export async function setPlaythrough(storyId, sceneId) {
 // await editStory(0, undefined, "new desc!", [0, 1], 1).then(console.log("success"))
 // await editScene(3, "deleteme")
 // console.log(await setPlaythrough(1, 1))
+await createScene("image_test", "pic")
