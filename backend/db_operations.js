@@ -83,9 +83,6 @@ export async function editStory(storyId, title, description, scenes, startScene)
 export async function publishStory(storyId) {
     checkUndefined({ "storyId": storyId });
     const story = await prisma.story.findUnique({ where: { id: storyId }, include: { scenes: true } });
-    if (!story) {
-        throw new Error(`Story with id ${storyId} not found`);
-    }
     const scenes = story.scenes;
     const sceneIds = scenes.map((el) => el.id);
     const startSceneId = story.startSceneId;
