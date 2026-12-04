@@ -22,6 +22,7 @@ const choice_nothingtosee = await db.createChoice("Nothing else to see here", sc
 const choice_exit1 = await db.createChoice("Exit", scene_livingroom.id, scene_exit1.id)
 const choice_stay1 = await db.createChoice("Stay", scene_livingroom.id, scene_stay1.id)
 const choice_exit2 = await db.createChoice("Better not to test", scene_stay1.id, scene_exit2.id)
+const choice_stay2 = await db.createChoice("Stay", scene_stay1.id, scene_stay2.id)
 const choice_enter1 = await db.createChoice("Enter", scene_exit1.id, scene_intro.id)
 const choice_enter2 = await db.createChoice("Enter", scene_exit2.id, scene_intro.id)
 
