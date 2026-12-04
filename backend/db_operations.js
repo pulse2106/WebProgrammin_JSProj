@@ -83,6 +83,9 @@ export async function editStory(storyId, title, description, scenes, startScene)
 export async function publishStory(storyId) {
     checkUndefined({ "storyId": storyId });
     const story = await prisma.story.findUnique({ where: { id: storyId }, include: { scenes: true } });
+    if (!story) {
+        throw new Error(`Story with id ${storyId} not found`);
+    }
     const scenes = story.scenes;
     const sceneIds = scenes.map((el) => el.id);
     const startSceneId = story.startSceneId;
@@ -269,4 +272,4 @@ export async function setPlaythrough(storyId, sceneId) {
 // await editScene(3, "deleteme")
 // console.log(await setPlaythrough(1, 1))
 // await createScene("image_test", "pic")
-console.log(await publishStory(7))
+// console.log(await publishStory(7))
