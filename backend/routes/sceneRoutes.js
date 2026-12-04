@@ -13,11 +13,11 @@ router.get("/:id", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  res.json(await db.createScene(req.body.text));
+  res.json(await db.createScene(req.body.text, req.body.image));
 });
 
 router.put("/:id", async (req, res) => {
-  res.json(await db.editScene(Number(req.params.id), req.body.text));
+  res.json(await db.editScene(Number(req.params.id), req.body.text, req.body.image));
 });
 
 router.delete("/:id", async (req, res) => {

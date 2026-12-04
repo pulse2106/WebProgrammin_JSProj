@@ -22,6 +22,15 @@ router.put("/:id", async (req, res) => {
   res.json(await db.editStory(Number(req.params.id), title, description, scenes, startScene));
 });
 
+router.post("/:id/publish", async (req, res) => {
+  res.json(await db.publishStory(Number(req.params.id)));
+});
+
+router.post("/:id/unpublish", async (req, res) => {
+  res.json(await db.unpublishStory(Number(req.params.id)));
+});
+
+
 router.delete("/:id", async (req, res) => {
   res.json(await db.deleteStory(Number(req.params.id)));
 });

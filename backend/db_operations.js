@@ -81,7 +81,52 @@ export async function editStory(storyId, title, description, scenes, startScene)
 
 
 export async function publishStory(storyId) {
-    // TODO. do a search on scenes to see if there are non-connected ones and then change publish to true
+    checkUndefined({ "storyId": storyId });
+    const story = await prisma.story.findUnique({ where: { id: storyId }, include: { scenes: true } });
+    const scenes = story.scenes;
+    const sceneIds = scenes.map((el) => el.id);
+    const startSceneId = story.startSceneId;
+
+    if (typeof startSceneId === "undefined") {
+        throw new Error("Cannot publish a story without a start scene set");
+    }
+
+    let visitedScenes = [];
+    let queue = [startSceneId];
+
+    while (queue.length != 0) {
+        let sceneId = queue.pop();
+        if (!visitedScenes.includes(sceneId)) {
+            let scene = await prisma.scene.findUnique({ where: { id: sceneId }, include: { choices: true } });
+            const sceneChoices = scene.choices;
+            const nextSceneIds = sceneChoices.map((el) => el.nextSceneId);
+
+            queue.unshift(...nextSceneIds);
+            visitedScenes.push(sceneId);
+        }
+    }
+
+    let unreachableScenes = sceneIds.filter((scene) => !visitedScenes.includes(scene));
+
+    if (unreachableScenes.length != 0) {
+        throw new Error(`The following scenes are unreachable: ${unreachableScenes}`);
+    }
+
+    const res = await prisma.story.update({
+        where: { id: storyId },
+        data: { isPublished: true }
+    });
+
+    return res;
+}
+
+export async function unpublishStory(storyId) { //unpublish each time the story is edited
+    checkUndefined({ "storyId": storyId });
+    const res = await prisma.story.update({
+        where: { id: storyId },
+        data: { isPublished: false }
+    });
+    return res;
 }
 
 export async function deleteStory(storyId) {
@@ -110,19 +155,19 @@ export async function getSceneById(sceneId, includeChoices, includeIncomingChoic
     return res;
 }
 
-export async function createScene(text) {
+export async function createScene(text, image) {
     checkUndefined({ "text": text });
-    const data = { text: text };
+    const data = { text: text, image: image };
     const res = await prisma.scene.create({ data });
     return res;
 }
 
-export async function editScene(sceneId, text) {
+export async function editScene(sceneId, text, image) {
     checkUndefined({ "sceneId": sceneId });
 
     const res = await prisma.scene.update({
         where: { id: sceneId },
-        data: { text: text }
+        data: { text: text, image }
     });
     return res;
 }
@@ -223,3 +268,5 @@ export async function setPlaythrough(storyId, sceneId) {
 // await editStory(0, undefined, "new desc!", [0, 1], 1).then(console.log("success"))
 // await editScene(3, "deleteme")
 // console.log(await setPlaythrough(1, 1))
+// await createScene("image_test", "pic")
+console.log(await publishStory(7))
