@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/index_style.css">
+    <title>Interactive fiction</title>
+</head>
+
+<body>
+    <h1>Interactive fiction</h1>
+    <div id="main-container">
+        <div id="controls">
+            <button id="new-story">New</button>
+            <div id="pagination">
+                Page
+                <button id="prev-page">&lt;</button>
+                <button id="next-page">&gt;</button>
+            </div>
+        </div>
+
+        <hr>
+
+        <div id="story-container">
+            <!--Story cards go here-->
+            <div class="story-card">
+                <div style="display: flex; gap: 10px;">
+                    <p>Title</p>
+                    <p style="overflow-y: scroll; width: 60%; height: 50px;">This is a hardcoded card, use this as a
+                        reference for creating cards dynamically via javascriptThis
+                    </p>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <button>Play</button>
+                    <button>Edit</button>
+                    <button>Delete</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+body {
+    margin: 20px
+}
+
+hr {
+    width: 100%;
+}
+
+#main-container {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid gray;
+    border-radius: 5px;
+    padding: 5px;
+    height: 80vh;
+}
+
+#controls {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+}
+
+.story-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    margin: 10px;
+    border: 2px solid gray;
+    border-radius: 5px;
+}
+
+
+@media (max-aspect-ratio: 7/5) {
+    .story-card {
+        display: block;
+    }
+}
