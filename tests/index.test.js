@@ -40,20 +40,6 @@ describe("Branching Story API", () => {
     scene2 = res2.body;
   });
 
-  test("POST /choices links scene1 to scene2", async () => {
-    const res = await request(app)
-      .post("/choices")
-      .send({
-        text: "Follow the lit path",
-        fromScene: scene1.id,
-        toScene: scene2.id,
-      });
-    expect(res.statusCode).toBe(200);
-    expect(res.body.sceneId).toBe(scene1.id);
-    expect(res.body.nextSceneId).toBe(scene2.id);
-    choice = res.body;
-  });
-
   test("POST /stories creates a story with scenes and startScene", async () => {
     const res = await request(app)
       .post("/stories")
@@ -67,6 +53,20 @@ describe("Branching Story API", () => {
     expect(res.body.title).toBe("Jest Test Story");
     expect(res.body.startSceneId).toBe(scene1.id);
     story = res.body;
+  });
+
+  test("POST /choices links scene1 to scene2", async () => {
+    const res = await request(app)
+      .post("/choices")
+      .send({
+        text: "Follow the lit path",
+        fromScene: scene1.id,
+        toScene: scene2.id,
+      });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.sceneId).toBe(scene1.id);
+    expect(res.body.nextSceneId).toBe(scene2.id);
+    choice = res.body;
   });
 
   test("GET /stories/:id?includeScenes=true returns story with scenes", async () => {
