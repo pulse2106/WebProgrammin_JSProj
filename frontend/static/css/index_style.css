@@ -1,0 +1,146 @@
+h1 {
+    max-width: 64rem;
+    margin: 0 auto 18px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.2;
+}
+
+#main-container {
+    display: flex;
+    width: 100%;
+    max-width: 64rem;
+    min-height: 72vh;
+    flex-direction: column;
+    margin: 0 auto;
+    padding: clamp(12px, 2vw, 20px);
+    border: 1px solid #aaa;
+    border-radius: 7px;
+    background: #fff;
+}
+
+#controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+}
+
+#pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+#main-container>hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #ccc;
+}
+
+#story-container {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+.story-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px;
+    border: 1px solid #c8c8c8;
+    border-radius: 5px;
+}
+
+.story-about {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.story-title {
+    display: flex;
+    align-items: center;
+    padding-right: 16px;
+    border-right: 1px solid #ccc;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.story-description {
+    min-width: 0;
+    margin-left: 16px;
+    color: #555;
+    overflow-wrap: anywhere;
+}
+
+.story-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+footer {
+    width: 100%;
+    max-width: 64rem;
+    margin: 16px auto 0;
+    text-align: right;
+    font-size: 0.85rem;
+}
+
+footer a {
+    color: #444;
+    text-underline-offset: 3px;
+}
+
+
+@media (max-width: 42rem) {
+    #main-container {
+        min-height: clamp(65vh, 80vh, 90vh);
+    }
+
+    .story-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .story-about {
+        display: block;
+    }
+
+    .story-title {
+        padding: 0 0 8px;
+        border-right: 0;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .story-description {
+        margin: 8px 0 0;
+    }
+
+    .story-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .story-actions .img-btn {
+        width: 100%;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+}
+
+@media (max-width: 22rem) {
+    #controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
