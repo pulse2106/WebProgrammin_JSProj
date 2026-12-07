@@ -4,12 +4,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/root.css">
     <link rel="stylesheet" href="../static/css/edit_story_style.css">
     <title>Interactive fiction - edit story</title>
 </head>
 
 <body>
+    <main class="editor-page">
+        <h1>Story editor</h1>
 
+        <section id="story-parameters">
+            <div class="story-field">
+                <label for="title-input">Title</label>
+                <input id="title-input" type="text" placeholder="Story title">
+            </div>
+            <div class="story-field">
+                <label for="description-input">Description</label>
+                <textarea id="description-input" rows="3" placeholder="Story description"></textarea>
+            </div>
+            <div class="story-field">
+                <label for="start-scene-input">Start scene ID</label>
+                <input id="start-scene-input" type="number" min="0" placeholder="0">
+            </div>
+        </section>
+
+        <section id="scene-editor">
+            <div class="scene-editor-heading">
+                <h2 id="scenes-heading">Scenes</h2>
+                <button class="img-btn" id="new-scene" type="button">
+                    <img src="../static/assets/plus.png">Add scene
+                </button>
+            </div>
+            <hr>
+
+            <div id="scene-container">
+                <!-- This is an example card! They should be generated with JS -->
+                <!--Notice cards have no ids. Assign them in JS or else we wont be able to access them-->
+                <div class="scene-card">
+                    <div class="scene-card-fields">
+                        <p class="scene-id">1</p>
+                        <textarea class="scene-text" rows="3" placeholder="Scene text"></textarea>
+                        <div class="scene-actions">
+                            <button class="img-btn img-btn-icon" type="button">
+                                <img src="../static/assets/plus.png">
+                            </button>
+                            <button class="img-btn img-btn-icon" type="button">
+                                <img src="../static/assets/trash.png">
+                            </button>
+                        </div>
+                    </div>
+                    <div class="choice-container">
+                        <div class="choice-card">
+                            <input type="text" placeholder="Choice text">
+                            <input type="number" min="0" placeholder="Scene ID">
+                            <button class="img-btn img-btn-icon" type="button">
+                                <img src="../static/assets/trash.png">
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="editor-actions">
+            <button class="img-btn" id="save-story" type="button">Save</button>
+            <button class="img-btn" id="check-story" type="button">Check</button>
+        </div>
+    </main>
 </body>
 
 </html>
