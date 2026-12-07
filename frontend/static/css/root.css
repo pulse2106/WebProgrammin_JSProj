@@ -50,12 +50,7 @@ button {
     cursor: not-allowed;
 }
 
-.img-btn--icon {
+.img-btn-icon {
     width: 40px;
     padding: 0;
-}
-
-.img-btn--previous img {
-    /*I didn't want to download another arrow pic - we can just flip this one*/
-    transform: scaleX(-1);
 }
