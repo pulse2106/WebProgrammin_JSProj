@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../static/index_style.css">
+    <link rel="stylesheet" href="../static/css/root.css">
+    <link rel="stylesheet" href="../static/css/index_style.css">
     <title>Interactive fiction</title>
 </head>
 
@@ -12,34 +13,39 @@
     <h1>Interactive fiction</h1>
     <div id="main-container">
         <div id="controls">
-            <button id="new-story">New</button>
+            <button class="img-btn" id="new-story" type="button"><img src="../static/assets/plus.png"
+                    alt="">New</button>
             <div id="pagination">
-                Page
-                <button id="prev-page">&lt;</button>
-                <button id="next-page">&gt;</button>
+                <span>Page</span>
+                <button class="img-btn img-btn--icon img-btn--previous" id="prev-page" type="button"
+                    aria-label="Previous page"><img src="../static/assets/arrow.png" alt=""></button>
+                <button class="img-btn img-btn--icon" id="next-page" type="button" aria-label="Next page"><img
+                        src="../static/assets/arrow.png" alt=""></button>
             </div>
         </div>
 
         <hr>
 
         <div id="story-container">
-            <!--Story cards go here-->
+            <!-- Story cards go here -->
             <div class="story-card">
-                <div style="display: flex; gap: 10px;">
-                    <p>Title</p>
-                    <p style="overflow-y: scroll; width: 60%; height: 50px;">This is a hardcoded card, use this as a
-                        reference for creating cards dynamically via javascriptThis
+                <div class="story-about">
+                    <p class="story-title">Title</p>
+                    <p class="story-description">This is an example story card. Story cards will be generated
+                        dynamically with JavaScript.
                     </p>
                 </div>
-                <div style="display: flex; gap: 5px;">
-                    <button>Play</button>
-                    <button>Edit</button>
-                    <button>Delete</button>
+                <div class="story-actions">
+                    <button class="img-btn" type="button"><img src="../static/assets/play.png" alt="">Play</button>
+                    <button class="img-btn" type="button"><img src="../static/assets/pencil.png" alt="">Edit</button>
+                    <button class="img-btn" type="button"><img src="../static/assets/trash.png" alt="">Delete</button>
                 </div>
             </div>
-
         </div>
     </div>
+    <footer>
+        <a href="credits.html">Asset credits</a>
+    </footer>
 </body>
 
 </html>

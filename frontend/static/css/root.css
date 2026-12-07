@@ -1,0 +1,61 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: clamp(16px, 3vw, 40px);
+    background: #f4f4f4;
+    color: #222;
+    line-height: 1.5;
+}
+
+button {
+    color: inherit;
+    font: inherit;
+}
+
+.img-btn {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background: #fff;
+    color: #222;
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.img-btn img {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    object-fit: contain;
+}
+
+.img-btn:hover {
+    background: #eaeaea;
+}
+
+.img-btn:disabled {
+    color: #777;
+    cursor: not-allowed;
+}
+
+.img-btn--icon {
+    width: 40px;
+    padding: 0;
+}
+
+.img-btn--previous img {
+    /*I didn't want to download another arrow pic - we can just flip this one*/
+    transform: scaleX(-1);
+}
