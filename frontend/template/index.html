@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/root.css">
+    <link rel="stylesheet" href="../static/css/index_style.css">
+    <title>Interactive fiction</title>
+</head>
+
+<body>
+    <h1>Interactive fiction</h1>
+    <div id="main-container">
+        <div id="controls">
+            <button class="img-btn" id="new-story" type="button"><img src="../static/assets/plus.png">New
+                story</button>
+            <div id="pagination">
+                <span>Page</span>
+                <button class="img-btn img-btn-icon" id="prev-page" type="button"><img src="../static/assets/arrow.png"
+                        style="transform: scaleX(-1);"></button>
+                <button class="img-btn img-btn-icon" id="next-page" type="button"><img
+                        src="../static/assets/arrow.png"></button>
+            </div>
+        </div>
+
+        <hr>
+
+        <div id="story-container">
+            <!-- Story cards go here -->
+            <div class="story-card">
+                <div class="story-about">
+                    <p class="story-title">Title</p>
+                    <p class="story-description">This is an example story card. Story cards will be generated
+                        dynamically with JavaScript.
+                    </p>
+                </div>
+                <div class="story-actions">
+                    <button class="img-btn" type="button"><img src="../static/assets/play.png">Play</button>
+                    <button class="img-btn" type="button"><img src="../static/assets/pencil.png">Edit</button>
+                    <button class="img-btn" type="button"><img src="../static/assets/trash.png">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <a href="credits.html">Asset credits</a>
+    </footer>
+</body>
+
+</html>
