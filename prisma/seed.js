@@ -15,6 +15,10 @@ const scene_stay1 = await db.createScene("\"What am I running from?\" - a though
 const scene_exit2 = await db.createScene("After some evaluation, you deduce it's clearly not safe to just stay. You continue towards the door.")
 const scene_stay2 = await db.createScene("You're not sure. Is it something I can't deal with? Fully adapted to light, the apartment now stands before you in it's unkept state. \"Maybe I should clean up here first.\"")
 
+const scene_ids = [scene_intro.id, scene_entryway.id, scene_desk.id, scene_livingroom.id, scene_exit1.id, scene_stay1.id, scene_exit2.id, scene_stay2.id]
+
+await db.createStory("Default", "A base story", scene_ids, scene_intro.id)
+
 const choice_lookaround = await db.createChoice("Look around", scene_intro.id, scene_entryway.id)
 const choice_inspectthedesk = await db.createChoice("Inspect the desk", scene_entryway.id, scene_desk.id)
 const choice_gofurther = await db.createChoice("Go further", scene_entryway.id, scene_livingroom.id)
@@ -25,7 +29,3 @@ const choice_exit2 = await db.createChoice("Better not to test", scene_stay1.id,
 const choice_stay2 = await db.createChoice("Stay", scene_stay1.id, scene_stay2.id)
 const choice_enter1 = await db.createChoice("Enter", scene_exit1.id, scene_intro.id)
 const choice_enter2 = await db.createChoice("Enter", scene_exit2.id, scene_intro.id)
-
-const scene_ids = [scene_intro.id, scene_entryway.id, scene_desk.id, scene_livingroom.id, scene_exit1.id, scene_stay1.id, scene_exit2.id, scene_stay2.id]
-
-await db.createStory("Default", "A base story", scene_ids, scene_intro.id)
