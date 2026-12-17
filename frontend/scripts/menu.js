@@ -59,14 +59,26 @@ function createStoryCard(story) {
     return divStoryCard;
 }
 
-function render(root, stories) {
-    // assumes stories aren't empty
-    while (root.firstChild) {
-        root.removeChild(root.firstChild);
-    }
-    stories.forEach((story) => {
-        root.appendChild(createStoryCard(story));
-    })
+function render(root) {
+    //TODO loading animation
+
+    const url = `http://localhost:${PORT}/stories/all?skip=${page * perPage}&take=${perPage}`;
+    fetch(url)
+        .then((response) => response.json())
+        .then((stories) => {
+
+            while (root.firstChild) {
+                root.removeChild(root.firstChild);
+            }
+
+            stories.forEach((story) => {
+                root.appendChild(createStoryCard(story));
+            })
+        })
+        .catch(() => {
+            //TODO error in UI
+            console.error("err")
+        })
 }
 
 
@@ -74,14 +86,31 @@ function render(root, stories) {
 
 let page = 0;
 const perPage = 6;
-
 const PORT = 3000;
-const url = `http://localhost:${PORT}/stories/all?skip=${page * perPage}&take=${perPage}`;
-let stories = await fetch(url).then((response) => response.json());
+const storiesCount = await fetch(`http://localhost:${PORT}/stories/all?skip=${page * perPage}&take=${perPage}`)
+    .then((response) => response.json())
+    .then((stories) => stories.length)
 
 const storyContainer = document.getElementById("story-container");
 const prevPageButton = document.getElementById("prev-page");
 const nextPageButton = document.getElementById("next-page");
+const pageDisplay = document.getElementById("page-display");
 const newStoryButton = document.getElementById("new-story");
 
-render(storyContainer, stories);
+render(storyContainer);
+
+prevPageButton.addEventListener("click", () => {
+    if (page > 0) {
+        page -= 1;
+        render(storyContainer);
+        pageDisplay.textContent = `Page ${page + 1}`;
+    }
+})
+
+nextPageButton.addEventListener("click", () => {
+    if (storiesCount - ((page + 1) * perPage) > 0) {
+        page += 1;
+        render(storyContainer);
+        pageDisplay.textContent = `Page ${page + 1}`;
+    }
+})
