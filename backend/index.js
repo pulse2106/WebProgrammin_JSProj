@@ -38,19 +38,19 @@ app.use((err, req, res, next) => {
 
 if (process.env.NODE_ENV !== "test") {
   prisma.$connect()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server listening on http://localhost:${PORT}`);
-      console.log(`  /stories      - GET all, GET :id, POST, PUT :id, DELETE :id`);
-      console.log(`  /scenes       - GET all, GET :id, POST, PUT :id, DELETE :id`);
-      console.log(`  /choices      - GET all, POST, PUT :id, DELETE :id`);
-      console.log(`  /playthroughs - GET all, GET :storyId, PUT :storyId/:sceneId`);
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server listening on http://localhost:${PORT}`);
+        console.log(`  /stories      - GET all (scenes), GET /all, GET :id, POST, PUT :id, DELETE :id`);
+        console.log(`  /scenes       - GET all (choices), GET :id, POST, PUT :id, DELETE :id`);
+        console.log(`  /choices      - POST, PUT :id, DELETE :id`);
+        console.log(`  /playthroughs - GET all, GET :storyId, PUT :storyId/:sceneId`);
+      });
+    })
+    .catch((err) => {
+      console.error("Failed to connect to the database:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("Failed to connect to the database:", err);
-    process.exit(1);
-  });
 }
 
-  // Martins code basically just in module js not common
+// Martins code basically just in module js not common
