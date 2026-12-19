@@ -1,11 +1,11 @@
-//TODO: in-flight animation, error messages (particularily when server is unreachable)
+//TODO: in-flight animation, error messages (when server is unreachable, story create/edit/play/delete error)
 
 // functions
 
 function createStoryCard(story) {
     const divStoryCard = document.createElement("div");
     divStoryCard.className = "story-card";
-    divStoryCard.dataset.id = story.id;
+    divStoryCard.dataset.storyId = story.id;
 
     // about section
     const divStoryAbout = document.createElement("div");
@@ -29,6 +29,7 @@ function createStoryCard(story) {
 
     const playButton = document.createElement("button");
     playButton.className = "img-btn";
+    playButton.id = "play-button";
     playButton.type = "button";
     playButton.textContent = "Play";
     const playImg = document.createElement("img");
@@ -38,6 +39,7 @@ function createStoryCard(story) {
 
     const editButton = document.createElement("button");
     editButton.className = "img-btn";
+    editButton.id = "edit-button";
     editButton.type = "button";
     editButton.textContent = "Edit";
     const editImg = document.createElement("img");
@@ -47,6 +49,7 @@ function createStoryCard(story) {
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "img-btn";
+    deleteButton.id = "delete-button";
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
     const deleteImg = document.createElement("img");
@@ -72,12 +75,26 @@ function render(root) {
             }
 
             stories.forEach((story) => {
-                root.appendChild(createStoryCard(story));
+                const storyCard = createStoryCard(story);
+                root.appendChild(storyCard);
+                storyCard.addEventListener("click", (e) => {
+                    const storyId = e.target.closest(".story-card").dataset.storyId;
+                    if (e.target.id == "play-button") {
+                        window.location.href = `../template/story_play.html?storyId=${storyId}`;
+                    }
+                    if (e.target.id == "edit-button") {
+                        window.location.href = `../template/story_edit.html?storyId=${storyId}`;
+                    }
+                    if (e.target.id == "delete-button") {
+                        fetch(`http://localhost:${PORT}/stories/${storyId}`, { method: "DELETE" })
+                            .then(render(storyContainer));
+                    }
+                })
             })
         })
-        .catch(() => {
+        .catch((err) => {
             //TODO error in UI
-            console.error("err")
+            console.error(err)
         })
 }
 
@@ -113,4 +130,9 @@ nextPageButton.addEventListener("click", () => {
         render(storyContainer);
         pageDisplay.textContent = `Page ${page + 1}`;
     }
+})
+
+newStoryButton.addEventListener("click", () => {
+    // TODO: not sure yet how this should work
+    window.location.href = `../template/story_edit.html`;
 })

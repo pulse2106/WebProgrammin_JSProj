@@ -12,6 +12,6 @@ try {
 `)
 }
 
-const url = process.env.DATABASE_URL ?? 'file:../prisma/dev.db'
-const adapter = new PrismaBetterSqlite3({ url: url })
-export const prisma = new PrismaClient({ adapter })
+const url = process.env.DATABASE_URL ?? 'file:../prisma/dev.db';
+const adapter = new PrismaBetterSqlite3({ url: url });
+export const prisma = new PrismaClient({ adapter });

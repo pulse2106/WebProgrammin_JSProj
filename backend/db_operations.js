@@ -388,4 +388,4 @@ export async function makeMove(playthroughId, choiceId) {
 // await editScene(3, "deleteme")
 // console.log(await setPlaythrough(1, 1))
 // await createScene("image_test", "pic")
-// console.log(await publishStory(7))
+// console.log(await deleteStory(8))
