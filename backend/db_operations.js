@@ -1,4 +1,5 @@
 import { prisma } from "./db_client.js";
+import { HttpError } from "./errors.js";
 
 /*
 Assumptions
@@ -8,14 +9,6 @@ To prevent unnecesarily complex algorithm, after modifying an existing story we 
 Playthrough is the only one updated dynamically.
 The functions are made based on that
 */
-
-export class HttpError extends Error {
-    constructor(status, message, details = null) {
-        super(message);
-        this.status = status;
-        this.details = details;
-    }
-}
 
 function checkUndefined(obj, msg) {
     if (Object.values(obj).includes(undefined)) {
