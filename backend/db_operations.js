@@ -9,14 +9,6 @@ Playthrough is the only one updated dynamically.
 The functions are made based on that
 */
 
-export class HttpError extends Error {
-    constructor(status, message, details = null) {
-        super(message);
-        this.status = status;
-        this.details = details;
-    }
-}
-
 function checkUndefined(obj, msg) {
     if (Object.values(obj).includes(undefined)) {
         let error_msg = msg ?? "Missing required parameters: ";
