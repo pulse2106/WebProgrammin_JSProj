@@ -19,7 +19,7 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "seed": "prisma db seed",
-    "reset": "prisma migrate resest",
+    "reset": "prisma migrate reset",
     "server": "node ./backend/index.js",
     "prepare": "husky"
   },
