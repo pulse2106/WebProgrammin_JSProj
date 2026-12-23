@@ -3,6 +3,16 @@ import * as db from "../db_operations.js";
 
 const router = Router();
 
+
+
+router.get("/all", async (req, res) => {
+  const title = req.query.title ?? undefined;
+  const isPublished = req.query.isPublished ?? undefined;
+  const skip = req.query.skip ? Number(req.query.skip) : 0;
+  const take = req.query.take ? Number(req.query.take) : 6;
+  res.json(await db.getAllStories(title, isPublished, req.query.includeScenes === "true", skip, take));
+});
+
 router.get("/", async (req, res) => {
   const storyId = req.query.storyId ? Number(req.query.storyId) : undefined;
   res.json(await db.getAllScenes(storyId, req.query.includeChoices === "true", req.query.includeIncomingChoices === "true"));

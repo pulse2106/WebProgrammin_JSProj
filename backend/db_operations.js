@@ -37,7 +37,7 @@ function checkUndefined(obj, msg) {
 
 
 // Story functions
-export async function getAllStories(title, isPublished, includeScenes, skip = 0, take = 10) {
+export async function getAllStories(title, isPublished, includeScenes, skip = 0, take = 6) {
     const where = { title: title, isPublished: isPublished };
     const include = { scenes: includeScenes };
     const res = await prisma.story.findMany({ where, include, skip: skip, take: take });
@@ -388,4 +388,4 @@ export async function makeMove(playthroughId, choiceId) {
 // await editScene(3, "deleteme")
 // console.log(await setPlaythrough(1, 1))
 // await createScene("image_test", "pic")
-// console.log(await publishStory(7))
+// console.log(await deleteStory(8))

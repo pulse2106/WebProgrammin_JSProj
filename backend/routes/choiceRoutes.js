@@ -3,10 +3,6 @@ import * as db from "../db_operations.js";
 
 const router = Router();
 
-router.get("/", async (req, res) => {
-  res.json(await db.getAllChoices(Number(req.query.sceneId)));
-});
-
 router.post("/", async (req, res) => {
   const { text, fromScene, toScene } = req.body;
   res.json(await db.createChoice(text, fromScene, toScene));
