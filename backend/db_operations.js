@@ -1,4 +1,5 @@
 import { prisma } from "./db_client.js";
+import { HttpError } from "./errors.js"
 
 /*
 Assumptions
@@ -8,14 +9,6 @@ To prevent unnecesarily complex algorithm, after modifying an existing story we 
 Playthrough is the only one updated dynamically.
 The functions are made based on that
 */
-
-export class HttpError extends Error {
-    constructor(status, message, details = null) {
-        super(message);
-        this.status = status;
-        this.details = details;
-    }
-}
 
 function checkUndefined(obj, msg) {
     if (Object.values(obj).includes(undefined)) {
@@ -56,6 +49,9 @@ export async function createStory(title, description, scenes, startScene) {
     checkUndefined({ "title": title, "scenes": scenes });
     const scenes_arr = scenes.map((el) => { return { id: el }; });
     const startScene_id = (startScene !== undefined) ? { connect: { id: startScene } } : undefined;
+    if (startScene !== undefined && scenes !== undefined && !scenes.includes(startScene)) {
+        throw new HttpError(400, "startScene must be included in the story's scenes");
+    }
 
     const data = { title: title, description: description, scenes: { connect: scenes_arr }, startScene: startScene_id };
     const res = await prisma.story.create({ data });
@@ -65,11 +61,16 @@ export async function createStory(title, description, scenes, startScene) {
 export async function editStory(storyId, title, description, scenes, startScene) {
     // startScene - id, scene - array of scene ids
     checkUndefined({ "storyId": storyId });
+
     // first erase connected scenes
     const scenes_disconnect = (scenes !== undefined) ? { set: [] } : undefined;
     const startScene_disconnect = (startScene !== undefined) ? { disconnect: true } : undefined;
 
-    let data = { title: title, description: description, scenes: scenes_disconnect, startScene: startScene_disconnect };
+    if (startScene !== undefined && scenes !== undefined && !scenes.includes(startScene)) {
+        throw new HttpError(400, "startScene must be included in the story's scenes");
+    }
+
+    let data = { title: title, description: description, isPublished: false, scenes: scenes_disconnect, startScene: startScene_disconnect };
     await prisma.story.update({
         where: { id: storyId },
         data
@@ -337,6 +338,15 @@ export async function setPlaythrough(storyId, sceneId) {
             data
         });
         return res;
+    }
+
+    if (!story.isPublished) {
+        throw new HttpError(403, "Unpublished story cannot be played");
+    }
+
+    const scene = await prisma.scene.findUnique({ where: { id: sceneId } });
+    if (!scene || scene.storyId !== storyId) {
+        throw new HttpError(400, "Scene does not belong to this story");
     }
 
     const data = { story: { connect: { id: storyId } }, scene: { connect: { id: sceneId } } };
