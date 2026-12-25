@@ -39,7 +39,13 @@ function renderScene(sceneId) {
         const choiceCard = createChoiceCard(choice.text);
         choiceCard.addEventListener("click", () => {
             textAnimationStop(textContainer, sceneText);
-            renderScene(choice.nextSceneId);
+            fetch(`http://localhost:${PORT}/playthroughs/${playthroughId}/choices`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ choiceId: choice.id })
+            })
+                .then((response) => response.json())
+                .then((playthrough) => renderScene(playthrough.sceneId))
         })
         choiceContainer.appendChild(choiceCard);
 
@@ -61,6 +67,7 @@ const storyTitleHeader = document.getElementById("story-title-header");
 const sceneViewer = document.getElementById("scene-viewer");
 const textContainer = document.getElementById("text-container");
 const choiceContainer = document.getElementById("choice-container");
+const restartButton = document.getElementById("restart-button");
 
 let intervalId = null;
 
@@ -75,21 +82,45 @@ if (storyId == null) {
 let story = null;
 let scenes = null;
 let sceneText = null;
+let startSceneId = null;
+let playthroughId = null;
 
 const storyPromise = fetch(`http://localhost:${PORT}/stories/${storyId}`)
     .then((response) => response.json())
 
-
-
 const scenesPromise = fetch(`http://localhost:${PORT}/stories?storyId=${storyId}&includeChoices=true`)
     .then((response) => response.json())
+
 
 Promise.all([storyPromise, scenesPromise]).then((values) => {
     story = values[0];
     scenes = values[1];
     storyTitleHeader.textContent = story.title;
     window.title = `Interactive fiction: ${story.title}`;
-    renderScene(story.startSceneId);
+
+    fetch(`http://localhost:${PORT}/playthroughs/${storyId}`)
+        .then((response) => response.json())
+        .then((playthrough) => {
+            if (playthrough === null) {
+                return fetch(`http://localhost:${PORT}/playthroughs/${storyId}/${story.startSceneId}`, { method: "PUT" })
+                    .then((response) => response.json());
+            }
+            return playthrough;
+        })
+        .then((playthrough) => {
+            playthroughId = playthrough.id;
+            renderScene(playthrough.sceneId);
+        })
+        .then(() => {
+            restartButton.addEventListener("click", () => {
+                textAnimationStop(textContainer, sceneText);
+                return fetch(`http://localhost:${PORT}/playthroughs/${storyId}/${story.startSceneId}`, { method: "PUT" })
+                    .then((response) => response.json())
+                    .then((playthrough) => {
+                        renderScene(playthrough.sceneId);
+                    })
+            })
+        })
 })
 
 textContainer.addEventListener("click", () => {
@@ -97,5 +128,3 @@ textContainer.addEventListener("click", () => {
         textAnimationStop(textContainer, sceneText);
     }
 })
-
-// event listeners for choice buttons
