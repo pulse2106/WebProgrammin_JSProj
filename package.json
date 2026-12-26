@@ -18,9 +18,11 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
     "seed": "node prisma/seed.js",
-    "reset": "prisma migrate resest",
-    "server": "node ./backend/index.js",
+    "reset": "prisma migrate reset",
+    "setup": "prisma migrate deploy && prisma gene && npm run seed && echo \"Database generated\" ",
+    "start": "node ./backend/index.js",
     "prepare": "husky"
   },
   "dependencies": {

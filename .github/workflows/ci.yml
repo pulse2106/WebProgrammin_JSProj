@@ -31,7 +31,7 @@ jobs:
         run: npm run generate
 
       - name: migrate prisma files
-        run: npm run migrate
+        run: npm run migrate:deploy
 
       - name: run tests
         run: npm run test
