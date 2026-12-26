@@ -10,7 +10,7 @@ function createSceneCard(scene) {
     sceneCard.className = "scene-card";
 
     const sceneCardFields = document.createElement("div");
-    sceneCard.className = "scene-card-fields";
+    sceneCardFields.className = "scene-card-fields";
     sceneCard.appendChild(sceneCardFields);
 
     const sceneId = document.createElement("p");
@@ -43,18 +43,18 @@ function createSceneCard(scene) {
     deleteSceneButton.className = "img-btn img-btn-icon";
     deleteSceneButton.type = "button";
     const trashImg = document.createElement("img");
-    plusImg.src = "../static/assets/trash.png";
+    trashImg.src = "../static/assets/trash.png";
     deleteSceneButton.appendChild(trashImg);
     // TODO: add eventlistener
     sceneActions.appendChild(deleteSceneButton);
 
     sceneCardFields.appendChild(sceneActions);
     const choiceContainer = document.createElement("div");
-    choiceContainer.classname = "choice-container";
+    choiceContainer.className = "choice-container";
     sceneCard.appendChild(choiceContainer);
 
-    for (choice of scene.choices) {
-        sceneCard.appendChild(choice);
+    for (const choice of scene?.choices ?? []) {
+        choiceContainer.appendChild(createChoiceCard(choice));
     }
 
     return sceneCard;
@@ -81,16 +81,25 @@ function createChoiceCard(choice) {
     deleteChoiceButton.className = "img-btn img-btn-icon";
     deleteChoiceButton.type = "button";
     const trashImg = document.createElement("img");
-    plusImg.src = "../static/assets/trash.png";
+    trashImg.src = "../static/assets/trash.png";
     deleteChoiceButton.appendChild(trashImg);
     // TODO: add eventlistener
     choiceCard.appendChild(deleteChoiceButton);
+
+    return choiceCard;
+}
+
+function clearSceneContainer() {
+    while (sceneContainer.firstChild) {
+        sceneContainer.removeChild(sceneContainer.firstChild);
+    }
 }
 
 
 const storyTitleInput = document.getElementById("title-input");
 const storyDescriptionInput = document.getElementById("description-input");
 const storyStartSceneInput = document.getElementById("start-scene-input");
+const sceneContainer = document.getElementById("scene-container");
 const saveStoryButton = document.getElementById("save-story");
 const checkStoryButton = document.getElementById("check-story");
 

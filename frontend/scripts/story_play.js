@@ -45,10 +45,9 @@ function renderScene(sceneId) {
                 body: JSON.stringify({ choiceId: choice.id })
             })
                 .then((response) => response.json())
-                .then((playthrough) => renderScene(playthrough.sceneId))
-        })
+                .then((playthrough) => renderScene(playthrough.sceneId));
+        });
         choiceContainer.appendChild(choiceCard);
-
     });
 
     sceneViewer.style.backgroundImage = "none";
@@ -58,7 +57,6 @@ function renderScene(sceneId) {
 
     sceneText = curScene.text;
     textAnimationStart(textContainer, sceneText);
-
 }
 
 // app
@@ -86,16 +84,19 @@ let startSceneId = null;
 let playthroughId = null;
 
 const storyPromise = fetch(`http://localhost:${PORT}/stories/${storyId}`)
-    .then((response) => response.json())
+    .then((response) => response.json());
 
 const scenesPromise = fetch(`http://localhost:${PORT}/stories?storyId=${storyId}&includeChoices=true`)
-    .then((response) => response.json())
+    .then((response) => response.json());
 
 
 Promise.all([storyPromise, scenesPromise]).then((values) => {
     story = values[0];
     scenes = values[1];
     storyTitleHeader.textContent = story.title;
+    storyTitleHeader.classList.remove("skeleton");
+    storyTitleHeader.style.width = "";
+    textContainer.classList.remove("skeleton");
     window.title = `Interactive fiction: ${story.title}`;
 
     fetch(`http://localhost:${PORT}/playthroughs/${storyId}`)
@@ -118,13 +119,13 @@ Promise.all([storyPromise, scenesPromise]).then((values) => {
                     .then((response) => response.json())
                     .then((playthrough) => {
                         renderScene(playthrough.sceneId);
-                    })
-            })
-        })
-})
+                    });
+            });
+        });
+});
 
 textContainer.addEventListener("click", () => {
     if (textContainer.textContent !== sceneText && sceneText !== null) {
         textAnimationStop(textContainer, sceneText);
     }
-})
+});

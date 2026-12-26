@@ -2,6 +2,33 @@
 
 // functions
 
+function createSkeletonCard(titleWidth = "70%", descWidth = "85%") {
+    const divStoryCard = document.createElement("div");
+    divStoryCard.className = "story-card";
+
+    divStoryCard.innerHTML = `
+        <div class="story-about">
+            <div class="story-title"><span class="skeleton" style="width: ${titleWidth}; height: 1.1rem;">&nbsp;</span></div>
+            <div class="story-description"><span class="skeleton" style="display: block; width: ${descWidth}; height: 1rem;">&nbsp;</span></div>
+        </div>
+        <div class="story-actions">
+            <div class="skeleton" style="width: 80px; height: 40px;"></div>
+            <div class="skeleton" style="width: 40px; height: 40px;"></div>
+            <div class="skeleton" style="width: 40px; height: 40px;"></div>
+        </div>
+    `;
+    return divStoryCard;
+}
+
+function showSkeletons(root, count = 3) {
+    while (root.firstChild) {
+        root.removeChild(root.firstChild);
+    }
+    for (let i = 0; i < count; i++) {
+        root.appendChild(createSkeletonCard());
+    }
+}
+
 function createStoryCard(story) {
     const divStoryCard = document.createElement("div");
     divStoryCard.className = "story-card";
@@ -63,7 +90,7 @@ function createStoryCard(story) {
 }
 
 function render(root) {
-    //TODO loading animation
+    showSkeletons(root, 3);
 
     const url = `http://localhost:${PORT}/stories/all?skip=${page * perPage}&take=${perPage}`;
     fetch(url)
@@ -78,24 +105,26 @@ function render(root) {
                 const storyCard = createStoryCard(story);
                 root.appendChild(storyCard);
                 storyCard.addEventListener("click", (e) => {
+                    const btn = e.target.closest("button");
+                    if (!btn) return;
                     const storyId = e.target.closest(".story-card").dataset.storyId;
-                    if (e.target.id == "play-button") {
+                    if (btn.id === "play-button") {
                         window.location.href = `../template/story_play.html?storyId=${storyId}`;
                     }
-                    if (e.target.id == "edit-button") {
+                    if (btn.id === "edit-button") {
                         window.location.href = `../template/story_edit.html?storyId=${storyId}`;
                     }
-                    if (e.target.id == "delete-button") {
+                    if (btn.id === "delete-button") {
                         fetch(`http://localhost:${PORT}/stories/${storyId}`, { method: "DELETE" })
-                            .then(render(storyContainer));
+                            .then(() => render(storyContainer));
                     }
-                })
-            })
+                });
+            });
         })
         .catch((err) => {
             //TODO error in UI
-            console.error(err)
-        })
+            console.error(err);
+        });
 }
 
 
@@ -106,7 +135,7 @@ const perPage = 6;
 const PORT = 3000;
 const storiesCount = await fetch(`http://localhost:${PORT}/stories/all?skip=${page * perPage}&take=${perPage}`)
     .then((response) => response.json())
-    .then((stories) => stories.length)
+    .then((stories) => stories.length);
 
 const storyContainer = document.getElementById("story-container");
 const prevPageButton = document.getElementById("prev-page");
@@ -122,7 +151,7 @@ prevPageButton.addEventListener("click", () => {
         render(storyContainer);
         pageDisplay.textContent = `Page ${page + 1}`;
     }
-})
+});
 
 nextPageButton.addEventListener("click", () => {
     if (storiesCount - ((page + 1) * perPage) > 0) {
@@ -130,9 +159,9 @@ nextPageButton.addEventListener("click", () => {
         render(storyContainer);
         pageDisplay.textContent = `Page ${page + 1}`;
     }
-})
+});
 
 newStoryButton.addEventListener("click", () => {
     // TODO: not sure yet how this should work
     window.location.href = `../template/story_edit.html`;
-})
+});
