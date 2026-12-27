@@ -7,7 +7,7 @@ const router = Router();
 
 router.get("/all", async (req, res) => {
   const title = req.query.title ?? undefined;
-  const isPublished = req.query.isPublished ?? undefined;
+  const isPublished = req.query.isPublished !== undefined ? req.query.isPublished === "true" : undefined;
   const skip = req.query.skip ? Number(req.query.skip) : 0;
   const take = req.query.take ? Number(req.query.take) : 6;
   res.json(await db.getAllStories(title, isPublished, req.query.includeScenes === "true", skip, take));

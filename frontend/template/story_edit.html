@@ -24,7 +24,7 @@
             </div>
             <div class="story-field">
                 <label for="start-scene-input">Start scene ID</label>
-                <input id="start-scene-input" type="number" min="0" placeholder="0">
+                <input id="start-scene-input" type="number" min="1" placeholder="1">
             </div>
         </section>
 
@@ -43,21 +43,21 @@
                 <div class="scene-card">
                     <div class="scene-card-fields">
                         <p class="scene-id">1</p>
-                        <textarea class="scene-text" rows="3" placeholder="Scene text"></textarea>
+                        <textarea class="scene-text skeleton" rows="3" placeholder="Scene text" disabled></textarea>
                         <div class="scene-actions">
-                            <button class="img-btn img-btn-icon" type="button">
+                            <button class="img-btn img-btn-icon" type="button" disabled>
                                 <img src="../static/assets/plus.png">
                             </button>
-                            <button class="img-btn img-btn-icon" type="button">
+                            <button class="img-btn img-btn-icon" type="button" disabled>
                                 <img src="../static/assets/trash.png">
                             </button>
                         </div>
                     </div>
                     <div class="choice-container">
                         <div class="choice-card">
-                            <input type="text" placeholder="Choice text">
-                            <input type="number" min="0" placeholder="Scene ID">
-                            <button class="img-btn img-btn-icon" type="button">
+                            <input class="skeleton" type="text" placeholder="Choice text" disabled>
+                            <input class="skeleton" type="number" min="1" placeholder="Scene ID" disabled>
+                            <button class="img-btn img-btn-icon" type="button" disabled>
                                 <img src="../static/assets/trash.png">
                             </button>
                         </div>
@@ -68,12 +68,14 @@
 
         <div class="editor-actions">
             <form action="menu.html" style="margin-right: auto;">
-                <button class="img-btn">Leave</button> <!--I used a button because it already has style defined-->
+                <!--I used a button because it already has style defined-->
+                <button class="img-btn" type="submit"><img src="../static/assets/leave.png">Leave</button>
             </form>
             <button class="img-btn" id="check-story" type="button">Check</button>
             <button class="img-btn" id="save-story" type="button">Save</button>
         </div>
     </main>
+    <script src="../scripts/story_edit.js" type="module"></script>
 </body>
 
 </html>

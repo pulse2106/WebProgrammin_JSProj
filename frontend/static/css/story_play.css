@@ -59,6 +59,13 @@
     overflow-y: auto;
 }
 
+#controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
 .ui-choice {
     min-height: 40px;
     flex: 0 0 auto;
