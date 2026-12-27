@@ -1,6 +1,10 @@
 # Interactive fiction
 Create and play simple stories which comprises scenes connected by choices
 
+## Video (available to everyone with EPITA email)
+[Onedrive link](https://epitafr-my.sharepoint.com/:v:/r/personal/artem_iavchunovskii_epita_fr/_layouts/15/stream.aspx?id=%2Fpersonal%2Fartem_iavchunovskii_epita_fr%2FDocuments%2FUniversity%2Fproject.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQoxLAwrvmC1RYt2L9RstzeKEgUDHsrpetfCcN9F6pvDScey5g)
+
+
 ## How to run
 1. Install the app and make sure you have npm/node installed
 2. At the root directory run `npm run setup` to initialize the database
