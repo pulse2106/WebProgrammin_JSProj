@@ -33,3 +33,19 @@ node_modules
 - package-lock.json
 - prisma.config.mjs
 - README.md
+
+## Artem
+
+- Frontend templates (most of it)
+- Frontend scripts and css (except for the later ends of root.css and story_edit.js and toast.js)
+- Backend db_operatons.js and routes touch up
+- schema.prisma
+- seed.js
+
+## Success
+
+- Routes and errors
+- index.js (server)
+- story_edit.js for edting stories
+- final touchups on frontend formatting
+- test files
