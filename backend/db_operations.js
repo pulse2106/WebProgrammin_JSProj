@@ -173,8 +173,34 @@ export async function unpublishStory(storyId) { // unpublish each time the story
 
 export async function deleteStory(storyId) {
     checkUndefined({ "storyId": storyId });
-    const res = await prisma.story.delete({ where: { id: storyId } });
-    return res;
+
+    return await prisma.$transaction(async (tx) => {
+        await tx.playthrough.deleteMany({
+            where: { storyId: storyId }
+        });
+
+        await tx.story.update({
+            where: { id: storyId },
+            data: { startScene: { disconnect: true } }
+        });
+
+        await tx.choice.deleteMany({
+            where: {
+                OR: [
+                    { scene: { storyId: storyId } },
+                    { nextScene: { storyId: storyId } }
+                ]
+            }
+        });
+
+        await tx.scene.deleteMany({
+            where: { storyId: storyId }
+        });
+
+        return await tx.story.delete({
+            where: { id: storyId }
+        });
+    });
 }
 
 

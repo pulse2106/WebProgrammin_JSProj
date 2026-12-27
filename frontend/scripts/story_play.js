@@ -1,3 +1,6 @@
+import { API_BASE } from "./config.js";
+import { showToast } from "./toast.js";
+
 // functions
 
 function textAnimationStart(el, text) {
@@ -29,23 +32,48 @@ function createChoiceCard(text) {
     return choiceButton;
 }
 
+async function requestJson(url, options = {}) {
+    const res = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const err = new Error(data.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.details = data.details;
+        throw err;
+    }
+    return data;
+}
+
 function renderScene(sceneId) {
     const curScene = scenes.find((scene) => scene.id === sceneId);
+    if (!curScene) {
+        const msg = "Could not find the current scene. Try restarting or publishing the story first.";
+        textContainer.textContent = "";
+        choiceContainer.innerHTML = "";
+        showToast(msg, "error");
+        return;
+    }
 
     while (choiceContainer.firstChild) {
         choiceContainer.removeChild(choiceContainer.firstChild);
     }
     curScene.choices.forEach((choice) => {
         const choiceCard = createChoiceCard(choice.text);
-        choiceCard.addEventListener("click", () => {
+        choiceCard.addEventListener("click", async () => {
             textAnimationStop(textContainer, sceneText);
-            fetch(`http://localhost:${PORT}/playthroughs/${playthroughId}/choices`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ choiceId: choice.id })
-            })
-                .then((response) => response.json())
-                .then((playthrough) => renderScene(playthrough.sceneId));
+            try {
+                const playthrough = await requestJson(`${API_BASE}/playthroughs/${playthroughId}/choices`, {
+                    method: "POST",
+                    body: JSON.stringify({ choiceId: choice.id }),
+                });
+                renderScene(playthrough.sceneId);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, "error");
+            }
         });
         choiceContainer.appendChild(choiceCard);
     });
@@ -69,10 +97,9 @@ const restartButton = document.getElementById("restart-button");
 
 let intervalId = null;
 
-const PORT = 3000;
 const url = window.location;
 let params = new URLSearchParams(url.search);
-let storyId = params.get('storyId');
+let storyId = params.get("storyId");
 if (storyId == null) {
     window.location.href = `../template/menu.html`;
 }
@@ -80,49 +107,59 @@ if (storyId == null) {
 let story = null;
 let scenes = null;
 let sceneText = null;
-let startSceneId = null;
 let playthroughId = null;
 
-const storyPromise = fetch(`http://localhost:${PORT}/stories/${storyId}`)
-    .then((response) => response.json());
+const storyPromise = requestJson(`${API_BASE}/stories/${storyId}`);
+const scenesPromise = requestJson(`${API_BASE}/stories?storyId=${storyId}&includeChoices=true`);
 
-const scenesPromise = fetch(`http://localhost:${PORT}/stories?storyId=${storyId}&includeChoices=true`)
-    .then((response) => response.json());
+Promise.all([storyPromise, scenesPromise])
+    .then(async (values) => {
+        story = values[0];
+        scenes = values[1];
+        storyTitleHeader.textContent = story.title;
+        storyTitleHeader.classList.remove("skeleton");
+        storyTitleHeader.style.width = "";
+        textContainer.classList.remove("skeleton");
+        document.title = `Interactive fiction: ${story.title}`;
 
+        if (!story.isPublished) {
+            throw new Error("Unpublished story cannot be played");
+        }
 
-Promise.all([storyPromise, scenesPromise]).then((values) => {
-    story = values[0];
-    scenes = values[1];
-    storyTitleHeader.textContent = story.title;
-    storyTitleHeader.classList.remove("skeleton");
-    storyTitleHeader.style.width = "";
-    textContainer.classList.remove("skeleton");
-    window.title = `Interactive fiction: ${story.title}`;
-
-    fetch(`http://localhost:${PORT}/playthroughs/${storyId}`)
-        .then((response) => response.json())
-        .then((playthrough) => {
-            if (playthrough === null) {
-                return fetch(`http://localhost:${PORT}/playthroughs/${storyId}/${story.startSceneId}`, { method: "PUT" })
-                    .then((response) => response.json());
-            }
-            return playthrough;
-        })
-        .then((playthrough) => {
-            playthroughId = playthrough.id;
-            renderScene(playthrough.sceneId);
-        })
-        .then(() => {
-            restartButton.addEventListener("click", () => {
-                textAnimationStop(textContainer, sceneText);
-                return fetch(`http://localhost:${PORT}/playthroughs/${storyId}/${story.startSceneId}`, { method: "PUT" })
-                    .then((response) => response.json())
-                    .then((playthrough) => {
-                        renderScene(playthrough.sceneId);
-                    });
+        let playthrough = await requestJson(`${API_BASE}/playthroughs/${storyId}`);
+        if (playthrough === null) {
+            playthrough = await requestJson(`${API_BASE}/playthroughs/${storyId}/${story.startSceneId}`, {
+                method: "PUT",
             });
+        }
+
+        playthroughId = playthrough.id;
+        renderScene(playthrough.sceneId);
+
+        restartButton.addEventListener("click", async () => {
+            textAnimationStop(textContainer, sceneText);
+            try {
+                const updated = await requestJson(`${API_BASE}/playthroughs/${storyId}/${story.startSceneId}`, {
+                    method: "PUT",
+                });
+                playthroughId = updated.id;
+                renderScene(updated.sceneId);
+                showToast("Story restarted.", "info", 2000);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, "error");
+            }
         });
-});
+    })
+    .catch((err) => {
+        console.error(err);
+        storyTitleHeader.classList.remove("skeleton");
+        storyTitleHeader.style.width = "";
+        textContainer.classList.remove("skeleton");
+        textContainer.textContent = "";
+        choiceContainer.innerHTML = "";
+        showToast(err.message, "error", 6000);
+    });
 
 textContainer.addEventListener("click", () => {
     if (textContainer.textContent !== sceneText && sceneText !== null) {

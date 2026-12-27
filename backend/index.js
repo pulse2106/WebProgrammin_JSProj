@@ -22,12 +22,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Log every request
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
+
 app.use("/stories", storyRoutes);
 app.use("/scenes", sceneRoutes);
 app.use("/choices", choiceRoutes);
 app.use("/playthroughs", playthroughRoutes);
 
 app.use((err, req, res, next) => {
+  console.error("ERROR:", err);
   const status = err.status || 500;
   const payload = { error: err.message };
   if (err.details) {
