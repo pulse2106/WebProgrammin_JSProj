@@ -38,7 +38,8 @@ node_modules
 - prisma.config.mjs
 - README.md
 
-## Artem
+## Team roles
+### Artem
 
 - Frontend templates (most of it)
 - Frontend scripts and css (except for the later ends of root.css and story_edit.js and toast.js)
@@ -46,10 +47,17 @@ node_modules
 - schema.prisma
 - seed.js
 
-## Success
+### Success
 
 - Routes and errors
 - index.js (server)
 - story_edit.js for edting stories
 - final touchups on frontend formatting
 - test files
+
+## Decisions
+We believe we're either level 16 or 18, because we checked off most of the boxes up until there.
+
+- If one table has several fields refering to a single table (e.g. Choice has two fields refering to Scene), then the relation must be named. Otherwise, not only the engine won't be able to tell the difference between relations, but it's also going to be difficult for us to tell which one is which
+- makeMove in db_operations raises 409 if we refer to a choice from another story or if the selected choices doesn't leave the current scene (showcased in the video). 409 stands for "conflict with the current state," which makes sense here. The input is invalid given the current context
+- the referential actions are set up so that deleting a story deletes its scenes. And deleting a scene deletes the choices connected to it. This way no conflicts can happen, since deleting a root node always removes its children
